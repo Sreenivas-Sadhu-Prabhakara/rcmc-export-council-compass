@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>RCMC &amp; Export-Council Compass · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> RCMC &amp; Export-Council Compass <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Exports · India</p>
+    <h1>Which council's RCMC do I need, and is it still valid?</h1>
+    <p class="lede">Map each product line by its ITC-HS code to the export promotion council, commodity board or authority that registers it, check the schemes you plan to apply for against the RCMCs you hold, and keep the IEC's annual update and every renewal date on one board.</p>
+    <div class="who">
+      <span class="pill">Agri / APEDA, spices, marine, engineering and textile exporters</span>
+      <span class="pill reg">FT(D&amp;R) Act 1992 · Foreign Trade Policy · APEDA, MPEDA, Spices Board Acts</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or look ahead to a date</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="compass" aria-pressed="true">Compass</button>
+    <button type="button" data-tab="products" aria-pressed="false">Products</button>
+    <button type="button" data-tab="certs" aria-pressed="false">IEC &amp; registrations</button>
+    <button type="button" data-tab="schemes" aria-pressed="false">Target schemes</button>
+    <button type="button" data-tab="reminders" aria-pressed="false">Reminders</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Councils &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── compass ───────── -->
+  <section class="card panel" id="panel-compass">
+    <h2>Where you stand</h2>
+    <div class="counts" id="counts"></div>
+    <h3 class="sub">Importer-Exporter Code</h3>
+    <div id="iec-status"></div>
+    <h3 class="sub">Which RCMC to hold for scheme benefits</h3>
+    <div id="recommendation"></div>
+    <h3 class="sub">Registrations you need to export at all</h3>
+    <p class="hint">Some bodies register every exporter of their products, scheme or no scheme. These come from your product lines.</p>
+    <div id="requirements"></div>
+    <h3 class="sub">Target schemes</h3>
+    <div id="scheme-checks"></div>
+    <p class="note">This answers from what you typed and nothing else. The product-to-council table is indicative — DGFT and the councils publish which products each one looks after, the lists overlap and they change. Confirm with the council before you apply.</p>
+  </section>
+
+  <!-- ───────── products ───────── -->
+  <section class="card panel" id="panel-products" hidden>
+    <h2>Product lines and their council</h2>
+    <div class="tablewrap">
+      <table class="breakdown board">
+        <thead><tr><th>ITC-HS</th><th>Product</th><th class="num">Export value ₹</th><th>Council</th><th>How</th><th></th></tr></thead>
+        <tbody id="product-rows"></tbody>
+      </table>
+    </div>
+    <h3 class="sub" id="product-form-title">Add a product line</h3>
+    <form id="product-form" class="grid-form">
+      <input type="hidden" id="p-id">
+      <div class="field"><label for="p-hs">ITC-HS code <span class="hint">2 to 8 digits</span></label><input type="text" id="p-hs" inputmode="numeric" required placeholder="09041110"></div>
+      <div class="field"><label for="p-desc">Description</label><input type="text" id="p-desc" placeholder="Black pepper"></div>
+      <div class="field"><label for="p-value">Export value ₹ <span class="hint">a year is usual; only the shares matter</span></label><input type="text" id="p-value" inputmode="decimal" placeholder="42,00,000"></div>
+      <div class="field"><label for="p-council">Council <span class="hint">leave on automatic unless you know better</span></label><select id="p-council"></select></div>
+      <div class="btnrow span">
+        <button class="btn primary" type="submit">Save product line</button>
+        <button class="btn ghost" type="button" id="p-reset">Clear</button>
+      </div>
+    </form>
+    <p class="hint" id="p-lookup" aria-live="polite"></p>
+  </section>
+
+  <!-- ───────── IEC & certs ───────── -->
+  <section class="card panel" id="panel-certs" hidden>
+    <h2>IEC and registrations held</h2>
+    <form id="business-form" class="grid-form">
+      <div class="field"><label for="b-name">Business name</label><input type="text" id="b-name"></div>
+      <div class="field"><label for="b-iec">IEC <span class="hint">10 characters</span></label><input type="text" id="b-iec" maxlength="10" autocomplete="off"></div>
+      <div class="field"><label for="b-issued">IEC issued on</label><input type="date" id="b-issued"></div>
+      <div class="field"><label for="b-updated">Last annual update on the DGFT portal</label><input type="date" id="b-updated"></div>
+      <div class="btnrow span"><button class="btn primary" type="submit">Save IEC details</button></div>
+    </form>
+
+    <h3 class="sub">Registration board, soonest expiry first</h3>
+    <div class="tablewrap">
+      <table class="breakdown board">
+        <thead><tr><th>Status</th><th>Council</th><th>Number</th><th>Issued</th><th>Valid to</th><th class="num">Days</th><th>Paper kept at</th><th></th></tr></thead>
+        <tbody id="cert-rows"></tbody>
+      </table>
+    </div>
+
+    <h3 class="sub" id="cert-form-title">Add a registration</h3>
+    <form id="cert-form" class="grid-form">
+      <input type="hidden" id="c-id">
+      <div class="field"><label for="c-council">Council</label><select id="c-council" required></select></div>
+      <div class="field"><label for="c-number">Certificate number</label><input type="text" id="c-number"></div>
+      <div class="field"><label for="c-issued">Issued on</label><input type="date" id="c-issued"></div>
+      <div class="field"><label for="c-valid">Valid to <span class="hint">the date on the certificate wins</span></label><input type="date" id="c-valid"></div>
+      <div class="field span"><label for="c-where">Where the paper is kept <span class="hint">a note — the certificate itself is never stored</span></label><input type="text" id="c-where"></div>
+      <div class="btnrow span">
+        <button class="btn primary" type="submit">Save registration</button>
+        <button class="btn ghost" type="button" id="c-suggest">Suggest validity</button>
+        <button class="btn ghost" type="button" id="c-reset">Clear</button>
+      </div>
+    </form>
+    <p class="hint" id="c-suggest-note" aria-live="polite"></p>
+  </section>
+
+  <!-- ───────── schemes ───────── -->
+  <section class="card panel" id="panel-schemes" hidden>
+    <h2>Schemes you plan to apply for</h2>
+    <p class="hint">Tick each scheme and, if you know it, the day you plan to apply. The compass checks that an RCMC from an accepted council is valid on that day.</p>
+    <form id="targets-form">
+      <div id="scheme-list"></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save target schemes</button></div>
+    </form>
+  </section>
+
+  <!-- ───────── reminders ───────── -->
+  <section class="card panel" id="panel-reminders" hidden>
+    <h2>Reminders, soonest first</h2>
+    <p class="hint">Every reminder point before each expiry, the expiry day itself, and the IEC update window, for the next two years. Download them as a calendar file and import it into the calendar you already use — nothing is sent anywhere.</p>
+    <div class="btnrow"><a class="btn ghost" id="ics-link" href="api/reminders.ics" download="rcmc-reminders.ics">Download calendar (.ics)</a></div>
+    <div class="tablewrap">
+      <table class="breakdown board">
+        <thead><tr><th>Date</th><th>Reminder</th><th>Detail</th></tr></thead>
+        <tbody id="reminder-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings</h2>
+    <form id="settings-form" class="grid-form">
+      <div class="field"><label for="s-tiers">Reminder points, days before expiry <span class="hint">comma-separated</span></label><input type="text" id="s-tiers"></div>
+      <div class="field"><label for="s-years">RCMC validity, years <span class="hint">check current rules</span></label><input type="number" id="s-years" min="1" max="20"></div>
+      <div class="field"><label for="s-from">IEC update window opens <span class="hint">check current rules</span></label><select id="s-from"></select></div>
+      <div class="field"><label for="s-to">IEC update window closes</label><select id="s-to"></select></div>
+      <div class="field"><label for="s-share">Main-line share, % <span class="hint">this tool's convention, not a rule</span></label><input type="number" id="s-share" min="1" max="100"></div>
+      <div class="btnrow span"><button class="btn primary" type="submit">Save settings</button></div>
+    </form>
+
+    <h3 class="sub">Councils</h3>
+    <div class="tablewrap">
+      <table class="breakdown board">
+        <thead><tr><th>Code</th><th>Body</th><th>Covers</th><th>Needed to export?</th></tr></thead>
+        <tbody id="council-rows"></tbody>
+      </table>
+    </div>
+    <h3 class="sub">Add a council of your own</h3>
+    <form id="council-form" class="grid-form">
+      <div class="field"><label for="k-code">Code</label><input type="text" id="k-code" placeholder="PLEXCONCIL" required></div>
+      <div class="field"><label for="k-name">Full name</label><input type="text" id="k-name" required></div>
+      <div class="field span"><label for="k-covers">Products it covers</label><input type="text" id="k-covers"></div>
+      <div class="btnrow span"><button class="btn primary" type="submit">Add council</button></div>
+    </form>
+
+    <h3 class="sub">Product-to-council table</h3>
+    <p class="hint">The longest matching ITC-HS prefix wins. Built-in rows are indicative; a row of your own overrides a built-in row with the same prefix. Codes matching no row go to FIEO.</p>
+    <div class="tablewrap">
+      <table class="breakdown board">
+        <thead><tr><th>Prefix</th><th>Council</th><th>Products</th><th></th></tr></thead>
+        <tbody id="rule-rows"></tbody>
+      </table>
+    </div>
+    <form id="rule-form" class="grid-form">
+      <div class="field"><label for="r-prefix">ITC-HS prefix</label><input type="text" id="r-prefix" inputmode="numeric" required></div>
+      <div class="field"><label for="r-council">Council</label><select id="r-council" required></select></div>
+      <div class="field span"><label for="r-note">Products</label><input type="text" id="r-note"></div>
+      <div class="btnrow span"><button class="btn primary" type="submit">Save rule</button></div>
+    </form>
+
+    <h3 class="sub">Add a scheme of your own</h3>
+    <form id="scheme-form" class="grid-form">
+      <div class="field"><label for="x-id">Short id</label><input type="text" id="x-id" placeholder="TRADEFAIR" required></div>
+      <div class="field"><label for="x-name">Name</label><input type="text" id="x-name" required></div>
+      <div class="field"><label for="x-needs">Which RCMC it accepts</label>
+        <select id="x-needs">
+          <option value="product">From the council for my products (or FIEO)</option>
+          <option value="any">Any valid RCMC</option>
+          <option value="none">No RCMC needed</option>
+        </select></div>
+      <div class="field"><label for="x-note">Note</label><input type="text" id="x-note"></div>
+      <div class="btnrow span"><button class="btn primary" type="submit">Add scheme</button></div>
+    </form>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">Everything is in one JSON file. Back it up by copying that file. No certificate is uploaded or stored.</p>
+    <pre id="data-file-full"></pre>
+    <h3 class="sub">Official portals</h3>
+    <p class="hint">Plain text to copy into your own browser. This tool never contacts any of them.</p>
+    <pre>DGFT (IEC, e-RCMC, schemes)   https://www.dgft.gov.in
+APEDA                          https://apeda.gov.in
+MPEDA                          https://mpeda.gov.in
+Spices Board                   https://www.indianspices.com
+FIEO                           https://www.fieo.org
+EEPC India                     https://www.eepcindia.org</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

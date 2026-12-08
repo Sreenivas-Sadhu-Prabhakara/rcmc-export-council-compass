@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>RCMC &amp; Export-Council Compass · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for Indian exporters: maps each product line by ITC-HS code to the export promotion council, commodity board or authority that registers it (APEDA, MPEDA, Spices Board, EEPC, FIEO and more), checks target DGFT schemes against the RCMCs held, and tracks the IEC annual update and every renewal date.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> RCMC &amp; Export-Council Compass <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Exports · India</p>
+    <h1>Which council's RCMC do I need, and is it still valid?</h1>
+    <p class="lede">Scheme benefits rest on a valid registration-cum-membership certificate from the right export promotion council — and some products cannot be exported at all without a registration with their board. Small exporters register with the wrong body, or let the right one lapse. This tool maps your products and your target schemes to the council you need, and watches the IEC and every RCMC until renewal.</p>
+    <div class="who">
+      <span class="pill">Agri / APEDA, spices, marine, engineering and textile exporters</span>
+      <span class="pill reg">FT(D&amp;R) Act 1992 s. 7 · Foreign Trade Policy · APEDA, MPEDA, Spices Board Acts</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>It names the council.</strong> Enter each product line by its ITC-HS code and its share of your exports. The tool looks the code up in a product-to-council table — the longest matching prefix wins, so cashew (<code>0801.31</code>, <code>0801.32</code>) goes to the Cashew Export Promotion Council even though the rest of chapter 08 goes to APEDA. A code no row covers goes to FIEO, which registers exporters of products with no council of their own.</p>
+    <p><strong>It separates two different needs.</strong> Some bodies register <em>every</em> exporter of their products, scheme or no scheme — MPEDA for marine products, the Spices Board for Scheduled spices, APEDA for its Scheduled products. The tool lists those as registrations you need to export at all. Separately, it recommends <em>one</em> RCMC to hold for scheme benefits: the council of your only line; or, with several councils, the council of your main line if it carries at least half of export value; otherwise FIEO, which takes multi-product exporters.</p>
+    <p><strong>It checks your target schemes on the day you will apply.</strong> Tick Advance Authorisation, EPCG, a status holder certificate or MAI assistance — or add a scheme of your own — and give the date you plan to apply. The tool says whether an RCMC from an accepted council will still be valid on that day, warns when one lapses in between, and flags when the only cover is FIEO although all your products belong to one specific council.</p>
+    <p><strong>It tracks the IEC.</strong> An IEC does not expire, but DGFT asks every holder to update or confirm it on the portal each year between April and June, and de-activates IECs that are not updated. The tool shows whether this year's update is done, due or overdue.</p>
+    <p><strong>It reminds you.</strong> Reminder points at 90, 60 and 30 days before each expiry (yours to change), the expiry day, and the IEC window — on screen, and as a calendar file to import into the calendar you already use.</p>
+
+    <h2>Worked example</h2>
+    <p>A Kochi exporter on 8 December 2026: black pepper (HS 0904 11 10, ₹42 lakh a year), cardamom (0908 31 20, ₹18 lakh) and frozen shrimp (0306 17 20, ₹20 lakh). They hold a Spices Board CRES valid to 31 January 2027 and a FIEO RCMC valid to 31 March 2028, updated the IEC in May 2026, and plan an Advance Authorisation application on 15 February 2027.</p>
+<pre>IEC AAPFM1234K          updated  — 2026 window done; next opens 2027-04-01
+
+Lines   09041110 Black pepper    SPICES   42,00,000.00
+        09083120 Cardamom        SPICES   18,00,000.00
+        03061720 Frozen shrimp   MPEDA    20,00,000.00
+
+Recommended RCMC  SPICES — main line is 75% of export value; FIEO the alternative
+
+Needed to export at all
+  MPEDA   missing   no MPEDA registration recorded (you export HS 03061720)
+  SPICES  ok/amber  CRES expires in 54 days, on 2027-01-31 — start the renewal
+
+Target schemes
+  Advance Authorisation on 2027-02-15   covered by FIEO RCMC, valid to 2028-03-31
+  EPCG today                            covered by FIEO RCMC
+
+Reminders   2027-01-01  CRES expires in 30 days
+            2027-01-31  CRES expires today
+            2027-04-01  IEC annual update window opens</pre>
+    <p>The finding the owner would not otherwise have: the shrimp line needs an MPEDA registration that nothing else on their desk would have flagged, and the CRES runs out two weeks before the Advance Authorisation application — the application itself is still covered, by the FIEO RCMC, but the pepper and cardamom shipments are not once the CRES lapses.</p>
+
+    <h2>The rules it implements</h2>
+    <ul>
+      <li><strong>Foreign Trade (Development and Regulation) Act, 1992, section 7</strong> — no import or export without an Importer-Exporter Code granted by the Director General of Foreign Trade. No IEC on file is a red item.</li>
+      <li><strong>Annual IEC update</strong> — DGFT requires IEC holders to update or confirm their details on the portal each year in an April–June window, and de-activates IECs not updated. The window is a setting: <em>check current rules</em>.</li>
+      <li><strong>RCMC for benefits under the Foreign Trade Policy</strong> — the FTP and its Handbook of Procedures ask an exporter applying for an authorisation or any other benefit under the FTP to hold a valid RCMC from the council concerned with the product; FIEO registers multi-product exporters and products allotted to no council. <em>Check current rules.</em></li>
+      <li><strong>RCMC validity</strong> — five years, counted in licensing years, so it runs to 31 March of the year the fifth licensing year ends: issued in August 2024 (licensing year 2024-25), valid to 31 March 2029. The tool suggests this date for councils that follow the FTP; the years are a setting, and the date printed on your certificate always wins.</li>
+      <li><strong>APEDA Act, 1985</strong> — exporters of the products in APEDA's Schedule register with APEDA.</li>
+      <li><strong>Marine Products Export Development Authority Act, 1972</strong> — exporters of marine products register with MPEDA.</li>
+      <li><strong>Spices Board Act, 1986</strong> — exporters of Scheduled spices hold a Certificate of Registration as Exporter of Spices (CRES).</li>
+    </ul>
+    <p>For MPEDA and Spices Board registrations the tool suggests no validity: enter the date on your certificate.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+<pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/rcmc-export-council-compass
+cd rcmc-export-council-compass
+go build -o rcmc-export-council-compass .
+./rcmc-export-council-compass
+
+# choose a port or a data file
+./rcmc-export-council-compass -addr 127.0.0.1:8137 -data ~/exports/rcmc.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to loopback, so it is not reachable from your network unless you change <code>-addr</code>.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>: your IEC details, product lines, registrations, target schemes, custom councils and rules, and settings. It is written atomically and with owner-only permissions. Export values are stored as exact decimal strings of rupees and handled in whole paise. No certificate is uploaded — each registration holds only a note of where the paper is kept. The tool makes <strong>no outbound network call</strong>: no account, no telemetry, no connection to the DGFT portal or any council.</p>
+
+    <div class="featgrid">
+      <div class="feat"><h3>Product → council</h3><p>Longest-prefix ITC-HS table with built-in rows for APEDA, MPEDA, Spices Board, Coffee and Tea Boards, CEPCI, EEPC, AEPC, TEXPROCIL and SRTEPC; FIEO for everything else. Add councils and override rows.</p></div>
+      <div class="feat"><h3>Scheme check on the day</h3><p>Is an accepted RCMC valid on the date you plan to apply? Lapses in between are caught before the application, not after.</p></div>
+      <div class="feat"><h3>IEC annual update</h3><p>Done, due with days left, or overdue with de-activation risk — against the window you set.</p></div>
+      <div class="feat"><h3>Renewal reminders</h3><p>Tiered reminders on screen and as an .ics calendar file. Nothing is sent anywhere.</p></div>
+    </div>
+
+    <div class="note">
+      <p><strong>Scope and accuracy.</strong> The product-to-council table is indicative: DGFT and the councils publish which products each one looks after, the lists overlap (electronics, chemicals, processed foods) and they change. The scheme list is short and editable; not every export incentive requires an RCMC, and this tool does not decide eligibility for any scheme. It does not file anything, fetch anything or check anything against a government system. Confirm the council, the validity and the scheme conditions with the council and the DGFT before you act.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://github.com/Sreenivas-Sadhu-Prabhakara/rcmc-export-council-compass">Source</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
