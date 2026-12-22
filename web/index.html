@@ -73,7 +73,7 @@
   <!-- ───────── products ───────── -->
   <section class="card panel" id="panel-products" hidden>
     <h2>Product lines and their council</h2>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board">
         <thead><tr><th>ITC-HS</th><th>Product</th><th class="num">Export value ₹</th><th>Council</th><th>How</th><th></th></tr></thead>
         <tbody id="product-rows"></tbody>
@@ -106,7 +106,7 @@
     </form>
 
     <h3 class="sub">Registration board, soonest expiry first</h3>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board">
         <thead><tr><th>Status</th><th>Council</th><th>Number</th><th>Issued</th><th>Valid to</th><th class="num">Days</th><th>Paper kept at</th><th></th></tr></thead>
         <tbody id="cert-rows"></tbody>
@@ -145,7 +145,7 @@
     <h2>Reminders, soonest first</h2>
     <p class="hint">Every reminder point before each expiry, the expiry day itself, and the IEC update window, for the next two years. Download them as a calendar file and import it into the calendar you already use — nothing is sent anywhere.</p>
     <div class="btnrow"><a class="btn ghost" id="ics-link" href="api/reminders.ics" download="rcmc-reminders.ics">Download calendar (.ics)</a></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board">
         <thead><tr><th>Date</th><th>Reminder</th><th>Detail</th></tr></thead>
         <tbody id="reminder-rows"></tbody>
@@ -166,7 +166,7 @@
     </form>
 
     <h3 class="sub">Councils</h3>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board">
         <thead><tr><th>Code</th><th>Body</th><th>Covers</th><th>Needed to export?</th></tr></thead>
         <tbody id="council-rows"></tbody>
@@ -182,7 +182,7 @@
 
     <h3 class="sub">Product-to-council table</h3>
     <p class="hint">The longest matching ITC-HS prefix wins. Built-in rows are indicative; a row of your own overrides a built-in row with the same prefix. Codes matching no row go to FIEO.</p>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board">
         <thead><tr><th>Prefix</th><th>Council</th><th>Products</th><th></th></tr></thead>
         <tbody id="rule-rows"></tbody>
@@ -211,10 +211,10 @@
 
     <h3 class="sub">Where your data lives</h3>
     <p class="hint">Everything is in one JSON file. Back it up by copying that file. No certificate is uploaded or stored.</p>
-    <pre id="data-file-full"></pre>
+    <pre tabindex="0" id="data-file-full"></pre>
     <h3 class="sub">Official portals</h3>
     <p class="hint">Plain text to copy into your own browser. This tool never contacts any of them.</p>
-    <pre>DGFT (IEC, e-RCMC, schemes)   https://www.dgft.gov.in
+    <pre tabindex="0">DGFT (IEC, e-RCMC, schemes)   https://www.dgft.gov.in
 APEDA                          https://apeda.gov.in
 MPEDA                          https://mpeda.gov.in
 Spices Board                   https://www.indianspices.com
