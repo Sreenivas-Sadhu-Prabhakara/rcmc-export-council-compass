@@ -150,7 +150,7 @@ func TestNormaliseHS(t *testing.T) {
 func TestMatchLongestPrefix(t *testing.T) {
 	rules := New().Rules()
 	cases := map[string]string{
-		"08013210": "CEPCI",  // cashew beats edible fruit
+		"08013210": "APEDA",  // cashew kernels: APEDA since 14 June 2021, not CEPCI
 		"08045020": "APEDA",  // mangoes
 		"09041110": "SPICES", // pepper
 		"09012110": "COFFEE",

@@ -178,6 +178,7 @@
       append(item, [h, el("p", null, sc.message)]);
       if (sc.caution) item.appendChild(el("p", "caution", sc.caution));
       if (sc.accepts.length) item.appendChild(el("p", "hint", "Accepted: " + sc.accepts.join(", ")));
+      if (sc.replacedBy) item.appendChild(switchButton(sc.scheme.id, sc.replacedBy));
       schemes.appendChild(item);
     });
 
@@ -185,6 +186,22 @@
     drawCerts(rep.certs);
     drawReminders(rep.reminders);
     byId("ics-link").href = "api/reminders.ics?asOf=" + encodeURIComponent(asOf());
+  }
+
+  /* A saved target on a closed scheme: move it, with its planned date, to the scheme that replaced it. */
+  function switchButton(oldId, newId) {
+    var next = state.schemes.filter(function (s) { return s.id === newId; })[0];
+    return button("Switch this target to " + (next ? next.name : newId), "", function () {
+      var targets = [], hasNew = state.register.targets.some(function (t) { return t.scheme === newId; });
+      state.register.targets.forEach(function (t) {
+        if (t.scheme !== oldId) targets.push(t);
+        else if (!hasNew) targets.push({ scheme: newId, plannedOn: t.plannedOn });
+      });
+      api("PUT", "api/targets", targets).then(function () {
+        flash("Target moved to " + (next ? next.name : newId) + ".", "ok");
+        return refresh();
+      }).catch(function (err) { flash(err.message, "bad"); });
+    });
   }
 
   /* ---------- products ---------- */

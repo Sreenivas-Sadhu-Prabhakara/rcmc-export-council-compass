@@ -126,7 +126,7 @@ func TestLookupSuggestAndCustomRule(t *testing.T) {
 	s, _ := newTestServer(t)
 	var line compass.LineResult
 	_ = json.Unmarshal([]byte(mustOK(t, s, "GET", "/api/lookup?hs=0801.32", "")), &line)
-	if line.Council != "CEPCI" || line.Source != "rule" {
+	if line.Council != "APEDA" || line.Source != "rule" || line.RulePrefix != "080132" {
 		t.Errorf("lookup: %+v", line)
 	}
 

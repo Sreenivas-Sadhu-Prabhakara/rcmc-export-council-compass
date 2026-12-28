@@ -59,6 +59,9 @@ type SchemeCheck struct {
 	Level     Level       `json:"level"`
 	Message   string      `json:"message"`
 	Caution   string      `json:"caution,omitempty"`
+	// ReplacedBy is set when the scheme was closed on the day checked: the id
+	// of the scheme that took its place, so the owner can switch in one step.
+	ReplacedBy string `json:"replacedBy,omitempty"`
 }
 
 // Counts summarises the traffic lights on the report.
@@ -316,6 +319,17 @@ func (r *Register) checkScheme(s Scheme, t Target, lines []LineResult, rec *Reco
 	if t.PlannedOn.Zero() {
 		when = "today"
 	}
+	if !s.closedFrom.Zero() && !check.CheckOn.Before(s.closedFrom) {
+		next, _ := r.scheme(s.replacedBy)
+		check.Level, check.ReplacedBy = Red, s.replacedBy
+		check.Message = fmt.Sprintf("%s takes no new applications %s: it closed on %s and %s replaced it. Switch this target to %s.", s.Name, when, s.closedFrom, next.Name, next.Name)
+		return check
+	}
+	if !s.opensOn.Zero() && check.CheckOn.Before(s.opensOn) {
+		check.Level = Grey
+		check.Message = fmt.Sprintf("%s starts on %s, after the date you plan to apply (%s).", s.Name, s.opensOn, check.CheckOn)
+		return check
+	}
 
 	accept := map[string]bool{}
 	switch s.Needs {
@@ -342,8 +356,14 @@ func (r *Register) checkScheme(s Scheme, t Target, lines []LineResult, rec *Reco
 	if s.Needs == NeedAnyRCMC {
 		check.Accepts = []string{"any"}
 	}
+	certs, setAside := r.Certs, ""
+	if s.Needs == NeedProductCouncil && !accept[CEPCI] && hasCashewLine(lines) {
+		// A CEPCI RCMC issued before APEDA took over cashew keeps counting until its own expiry.
+		accept[CEPCI] = true
+		certs, setAside = cashewCerts(r.Certs)
+	}
 
-	cert, found := bestCert(r.Certs, accept, check.CheckOn)
+	cert, found := bestCert(certs, accept, check.CheckOn)
 	if found && cert.ValidOn(check.CheckOn) {
 		st := StatusOf(cert, councils, r.Settings.Tiers, asOf)
 		check.Covered, check.CoveredBy, check.Level = true, &st, Green
@@ -353,6 +373,20 @@ func (r *Register) checkScheme(s Scheme, t Target, lines []LineResult, rec *Reco
 		}
 		if s.Needs == NeedProductCouncil && cert.Council == FIEO && rec != nil && !rec.Multi && rec.MainCouncil != FIEO {
 			check.Caution = fmt.Sprintf("FIEO's RCMC is meant for multi-product exporters and products with no council of their own. All your lines fall under %s — confirm this scheme accepts FIEO's RCMC.", councils.Name(rec.MainCouncil))
+		}
+		if cert.Council == CEPCI && !cert.IssuedOn.Before(cashewToAPEDA) {
+			check.Caution = cashewCaution
+		}
+		if months := s.membershipOn(check.CheckOn); months > 0 {
+			switch {
+			case cert.IssuedOn.Zero():
+				check.Level = Amber
+				check.Caution = fmt.Sprintf("%s needs %d months of council membership by the day you apply. Enter the issue date of %s RCMC %s to check it.", s.Name, months, cert.Council, cert.Number)
+			case cert.IssuedOn.AddMonths(months).After(check.CheckOn):
+				check.Covered, check.Level = false, Amber
+				check.Message = fmt.Sprintf("%s needs %d months of council membership by the day you apply (%s). %s RCMC %s was issued on %s, so it reaches %d months on %s. Count earlier membership of the same council if you had it — check with the council.",
+					s.Name, months, check.CheckOn, cert.Council, cert.Number, cert.IssuedOn, months, cert.IssuedOn.AddMonths(months))
+			}
 		}
 		return check
 	}
@@ -365,7 +399,7 @@ func (r *Register) checkScheme(s Scheme, t Target, lines []LineResult, rec *Reco
 		target = FIEO
 	}
 	// Held, valid now, but lapses before the application date.
-	if now, ok := bestCert(r.Certs, accept, asOf); ok && now.ValidOn(asOf) {
+	if now, ok := bestCert(certs, accept, asOf); ok && now.ValidOn(asOf) {
 		st := StatusOf(now, councils, r.Settings.Tiers, asOf)
 		check.CoveredBy, check.Level = &st, Amber
 		check.Message = fmt.Sprintf("%s RCMC %s lapses on %s, before you apply on %s. Renew it first.", now.Council, now.Number, now.ValidTo, check.CheckOn)
@@ -379,5 +413,8 @@ func (r *Register) checkScheme(s Scheme, t Target, lines []LineResult, rec *Reco
 		return check
 	}
 	check.Message = fmt.Sprintf("No RCMC from an accepted council is recorded. Register with %s.", councils.Name(target))
+	if setAside != "" {
+		check.Caution = fmt.Sprintf("Your CEPCI RCMC %s is not counted for cashew: %s", setAside, cashewCaution)
+	}
 	return check
 }

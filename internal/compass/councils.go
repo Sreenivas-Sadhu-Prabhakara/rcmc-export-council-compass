@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 )
 
 // Council is a body that issues a registration-cum-membership certificate
@@ -70,8 +71,9 @@ func DefaultCouncils() []Council {
 			FTPValidity: true, Covers: "Tea",
 		},
 		{
-			Code: "CEPCI", Name: "The Cashew Export Promotion Council of India", Kind: "Export promotion council",
-			FTPValidity: true, Covers: "Cashew kernels and cashew products",
+			// Kept so saved CEPCI certificates still open; it no longer issues RCMCs for cashew.
+			Code: CEPCI, Name: "The Cashew Export Promotion Council of India", Kind: "Export promotion council",
+			FTPValidity: true, Covers: "Not cashew RCMCs any more: " + cashewCaution,
 		},
 		{
 			Code: "EEPC", Name: "EEPC India (Engineering Export Promotion Council)", Kind: "Export promotion council",
@@ -107,6 +109,43 @@ func (c Council) Validate() error {
 		return fmt.Errorf("council %s needs a name", c.Code)
 	}
 	return nil
+}
+
+// APEDA issues the RCMC for cashew kernels, cashewnut shell liquid and
+// kardanol: DGFT Public Notice 6/2015-2020 of 14 June 2021, confirmed in
+// October 2022 after cashew joined the APEDA Act schedule on 29 July 2022;
+// DGFT Appendix 2T as on 23 June 2023 lists them under APEDA. A CEPCI RCMC
+// issued before 14 June 2021 stayed valid only to its own expiry. Sources:
+// content.dgft.gov.in Appendix 2T (23.06.2023); taxguru.in DGFT notices on
+// cashew RCMCs. Checked 22 December 2026.
+const CEPCI = "CEPCI"
+
+var cashewToAPEDA = NewDate(2021, time.June, 14)
+
+const cashewCaution = "APEDA has issued the RCMC for cashew kernels, cashewnut shell liquid and kardanol since 14 June 2021 (DGFT Public Notice 6/2015-2020; DGFT Appendix 2T). A CEPCI RCMC issued before that date counted only until its own expiry."
+
+// hasCashewLine reports a cashew line (HS 0801.31 or 0801.32) routed to APEDA.
+func hasCashewLine(lines []LineResult) bool {
+	for _, l := range lines {
+		if l.Council == "APEDA" && (strings.HasPrefix(l.Product.HS, "080131") || strings.HasPrefix(l.Product.HS, "080132")) {
+			return true
+		}
+	}
+	return false
+}
+
+// cashewCerts drops CEPCI certificates issued on or after 14 June 2021, or
+// with no issue date, and names the ones it dropped.
+func cashewCerts(certs []Cert) ([]Cert, string) {
+	kept, dropped := []Cert{}, []string{}
+	for _, c := range certs {
+		if c.Council == CEPCI && (c.IssuedOn.Zero() || !c.IssuedOn.Before(cashewToAPEDA)) {
+			dropped = append(dropped, c.Number)
+			continue
+		}
+		kept = append(kept, c)
+	}
+	return kept, strings.Join(dropped, ", ")
 }
 
 // CouncilIndex looks councils up by code.

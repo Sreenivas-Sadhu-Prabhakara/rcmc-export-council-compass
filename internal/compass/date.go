@@ -62,6 +62,10 @@ func (d Date) String() string {
 	return fmt.Sprintf("%04d-%02d-%02d", d.Year, int(d.Month), d.Day)
 }
 
+// AddMonths moves the date by n calendar months.
+// shortcut: a month-end day overflows the way time.AddDate does (31 August + 6 months = 3 March); fine for a membership-period check.
+func (d Date) AddMonths(n int) Date { return fromTime(d.time().AddDate(0, n, 0)) }
+
 // AddDays moves the date by n days.
 func (d Date) AddDays(n int) Date { return fromTime(d.time().AddDate(0, 0, n)) }
 
