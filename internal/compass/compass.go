@@ -218,6 +218,19 @@ func bestCert(certs []Cert, accept map[string]bool, d Date) (Cert, bool) {
 	return best, found
 }
 
+// oldestIssued is the accepted certificate in force on day d with the earliest
+// issue date; false when none of them has an issue date.
+func oldestIssued(certs []Cert, accept map[string]bool, d Date) (Cert, bool) {
+	var best Cert
+	found := false
+	for _, c := range certs {
+		if accept[c.Council] && c.ValidOn(d) && !c.IssuedOn.Zero() && (!found || c.IssuedOn.Before(best.IssuedOn)) {
+			best, found = c, true
+		}
+	}
+	return best, found
+}
+
 // Compute reads the whole register on day asOf.
 func (r *Register) Compute(asOf Date) Report {
 	councils := r.CouncilIndex()
@@ -285,6 +298,12 @@ func (r *Register) Compute(asOf Date) Report {
 
 	for _, c := range r.Certs {
 		st := StatusOf(c, councils, tiers, asOf)
+		if c.Council == CEPCI && st.State != "expired" {
+			st.Message += ". Not an RCMC for cashew unless issued before 14 June 2021: APEDA issues those"
+			if st.Level == Green && !cashewCertCounts(c) {
+				st.Level = Amber
+			}
+		}
 		out.Certs = append(out.Certs, st)
 	}
 	sort.SliceStable(out.Certs, func(i, j int) bool { return worse(out.Certs[i], out.Certs[j]) })
@@ -378,14 +397,16 @@ func (r *Register) checkScheme(s Scheme, t Target, lines []LineResult, rec *Reco
 			check.Caution = cashewCaution
 		}
 		if months := s.membershipOn(check.CheckOn); months > 0 {
+			// Membership counts from the oldest accepted RCMC in force, not from the one that covers longest.
+			member, dated := oldestIssued(certs, accept, check.CheckOn)
 			switch {
-			case cert.IssuedOn.Zero():
+			case !dated:
 				check.Level = Amber
 				check.Caution = fmt.Sprintf("%s needs %d months of council membership by the day you apply. Enter the issue date of %s RCMC %s to check it.", s.Name, months, cert.Council, cert.Number)
-			case cert.IssuedOn.AddMonths(months).After(check.CheckOn):
+			case member.IssuedOn.AddMonths(months).After(check.CheckOn):
 				check.Covered, check.Level = false, Amber
 				check.Message = fmt.Sprintf("%s needs %d months of council membership by the day you apply (%s). %s RCMC %s was issued on %s, so it reaches %d months on %s. Count earlier membership of the same council if you had it — check with the council.",
-					s.Name, months, check.CheckOn, cert.Council, cert.Number, cert.IssuedOn, months, cert.IssuedOn.AddMonths(months))
+					s.Name, months, check.CheckOn, member.Council, member.Number, member.IssuedOn, months, member.IssuedOn.AddMonths(months))
 			}
 		}
 		return check

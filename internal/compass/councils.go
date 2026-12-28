@@ -112,8 +112,9 @@ func (c Council) Validate() error {
 }
 
 // APEDA issues the RCMC for cashew kernels, cashewnut shell liquid and
-// kardanol: DGFT Public Notice 6/2015-2020 of 14 June 2021, confirmed in
-// October 2022 after cashew joined the APEDA Act schedule on 29 July 2022;
+// kardanol: DGFT Public Notice 6/2015-2020 of 14 June 2021, withdrawn and
+// replaced by Public Notice 33/2015-2020 of 25 October 2022 after cashew
+// joined the APEDA Act schedule on 29 July 2022 (S.O. 3515(E));
 // DGFT Appendix 2T as on 23 June 2023 lists them under APEDA. A CEPCI RCMC
 // issued before 14 June 2021 stayed valid only to its own expiry. Sources:
 // content.dgft.gov.in Appendix 2T (23.06.2023); taxguru.in DGFT notices on
@@ -122,7 +123,7 @@ const CEPCI = "CEPCI"
 
 var cashewToAPEDA = NewDate(2021, time.June, 14)
 
-const cashewCaution = "APEDA has issued the RCMC for cashew kernels, cashewnut shell liquid and kardanol since 14 June 2021 (DGFT Public Notice 6/2015-2020; DGFT Appendix 2T). A CEPCI RCMC issued before that date counted only until its own expiry."
+const cashewCaution = "APEDA has issued the RCMC for cashew kernels, cashewnut shell liquid and kardanol since 14 June 2021 (DGFT Public Notice 6/2015-2020, withdrawn and replaced by Public Notice 33/2015-2020 of 25 October 2022; DGFT Appendix 2T). A CEPCI RCMC issued before that date counted only until its own expiry."
 
 // hasCashewLine reports a cashew line (HS 0801.31 or 0801.32) routed to APEDA.
 func hasCashewLine(lines []LineResult) bool {
@@ -134,12 +135,16 @@ func hasCashewLine(lines []LineResult) bool {
 	return false
 }
 
+// cashewCertCounts reports whether a CEPCI certificate can still cover cashew:
+// only one issued before 14 June 2021 (an undated one cannot be vouched for).
+func cashewCertCounts(c Cert) bool { return !c.IssuedOn.Zero() && c.IssuedOn.Before(cashewToAPEDA) }
+
 // cashewCerts drops CEPCI certificates issued on or after 14 June 2021, or
 // with no issue date, and names the ones it dropped.
 func cashewCerts(certs []Cert) ([]Cert, string) {
 	kept, dropped := []Cert{}, []string{}
 	for _, c := range certs {
-		if c.Council == CEPCI && (c.IssuedOn.Zero() || !c.IssuedOn.Before(cashewToAPEDA)) {
+		if c.Council == CEPCI && !cashewCertCounts(c) {
 			dropped = append(dropped, c.Number)
 			continue
 		}

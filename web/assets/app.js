@@ -191,7 +191,7 @@
   /* A saved target on a closed scheme: move it, with its planned date, to the scheme that replaced it. */
   function switchButton(oldId, newId) {
     var next = state.schemes.filter(function (s) { return s.id === newId; })[0];
-    return button("Switch this target to " + (next ? next.name : newId), "", function () {
+    return button("Switch this target to " + (next ? next.name : newId), "btn ghost", function () {
       var targets = [], hasNew = state.register.targets.some(function (t) { return t.scheme === newId; });
       state.register.targets.forEach(function (t) {
         if (t.scheme !== oldId) targets.push(t);

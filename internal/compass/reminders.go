@@ -42,6 +42,10 @@ func (r *Register) Reminders(asOf Date, iec IECStatus) []Reminder {
 			name += " " + c.Number
 		}
 		detail := fmt.Sprintf("%s (%s) expires on %s. Renew with the council before then.", name, councils.Name(c.Council), c.ValidTo)
+		if c.Council == CEPCI {
+			// CEPCI no longer issues cashew RCMCs: never send the owner back to renew there.
+			detail = fmt.Sprintf("%s (%s) expires on %s. Do not renew it for cashew: register with APEDA instead. %s", name, councils.Name(c.Council), c.ValidTo, cashewCaution)
+		}
 		for i, tier := range r.Settings.Tiers {
 			level := Amber
 			if i == len(r.Settings.Tiers)-1 {

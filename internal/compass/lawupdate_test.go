@@ -107,3 +107,51 @@ func TestSavedMAITargetStillOpens(t *testing.T) {
 		t.Error("the saved target must not change")
 	}
 }
+
+// Review fix: membership was measured from the certificate that covers longest,
+// so a recent second RCMC hid years of membership of another accepted council.
+func TestMASMembershipCountsOldestRCMCInForce(t *testing.T) {
+	r := spicesRegister("2026-10-15") // Spices Board RCMC, valid to 2031: chosen as cover
+	r.Products = append(r.Products, Product{ID: "p2", HS: "08013210", ExportValue: 400})
+	r.Certs = append(r.Certs, Cert{ID: "c2", Council: "APEDA", Number: "A-2024", IssuedOn: d("2024-04-01"), ValidTo: d("2029-03-31")})
+	if sc := schemeCheck(t, r, MASID, "", "2026-12-29"); !sc.Covered || sc.Level != Green {
+		t.Errorf("APEDA member since 2024 applying today: %+v", sc)
+	}
+	// With only the recent certificate, the 3-month rule still holds it back.
+	r.Certs = r.Certs[:1]
+	if sc := schemeCheck(t, r, MASID, "", "2026-12-29"); sc.Covered || sc.Level != Amber || !strings.Contains(sc.Message, "2027-01-15") {
+		t.Errorf("Spices member since 2026-10-15 applying today: %+v", sc)
+	}
+}
+
+// Review fix: reminders told a cashew exporter to renew a CEPCI RCMC, and the
+// board showed a post-transfer CEPCI certificate as green.
+func TestCEPCICertNotRenewedOrShownInOrderForCashew(t *testing.T) {
+	r := New()
+	r.Products = []Product{{ID: "p1", HS: "08013210", ExportValue: 100}}
+	r.Certs = []Cert{
+		{ID: "late", Council: CEPCI, Number: "CE-2022", IssuedOn: d("2022-04-01"), ValidTo: d("2027-03-31")},
+		{ID: "early", Council: CEPCI, Number: "CE-2021", IssuedOn: d("2021-06-13"), ValidTo: d("2031-03-31")},
+	}
+	rep := r.Compute(d("2026-12-29"))
+	seen := 0
+	for _, rem := range rep.Reminders {
+		if rem.Ref == "late" || rem.Ref == "early" {
+			seen++
+			if strings.Contains(rem.Detail, "Renew with the council") || !strings.Contains(rem.Detail, "register with APEDA") {
+				t.Errorf("CEPCI reminder sends the owner back to CEPCI: %+v", rem)
+			}
+		}
+	}
+	if seen == 0 {
+		t.Fatal("no CEPCI reminder was produced, so nothing was checked")
+	}
+	for _, st := range rep.Certs {
+		if !strings.Contains(st.Message, "APEDA") {
+			t.Errorf("board says nothing of the cashew transfer: %+v", st)
+		}
+		if want := map[string]Level{"late": Amber, "early": Green}[st.Cert.ID]; st.Level != want {
+			t.Errorf("%s on the board: level %s, want %s", st.Cert.ID, st.Level, want)
+		}
+	}
+}
