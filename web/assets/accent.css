@@ -1,1 +1,3 @@
 :root{--tool:#0f766e}
+/* The long tool name wraps on a phone so the Theme button stays on screen. */
+@media (max-width: 480px) { .topbar .brand { white-space: normal; min-width: 0; line-height: 1.15; } }
